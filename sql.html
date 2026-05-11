@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL – Notatki z lekcji</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4ade80;
+    --accent2: #38bdf8;
+    --accent3: #f472b6;
+    --accent4: #fb923c;
+    --accent5: #a78bfa;
+    --text: #e2e8f0;
+    --muted: #8892b0;
+    --code-bg: #111827;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 60px 24px 40px;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse at center, rgba(74,222,128,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: rgba(74,222,128,0.1);
+    border: 1px solid rgba(74,222,128,0.3);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    margin-bottom: 20px;
+    letter-spacing: 0.08em;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    background: linear-gradient(135deg, #e2e8f0 0%, #4ade80 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .hero p {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 480px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    padding: 0 24px;
+    margin-bottom: 48px;
+  }
+
+  .nav-tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav-tab:hover, .nav-tab.active {
+    background: rgba(74,222,128,0.12);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* SECTIONS */
+  .sections {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+    animation: fadeUp 0.5s both;
+  }
+
+  .section:hover { border-color: #3e4470; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+  .section:nth-child(6) { animation-delay: 0.3s; }
+  .section:nth-child(7) { animation-delay: 0.35s; }
+  .section:nth-child(8) { animation-delay: 0.4s; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 24px;
+    cursor: pointer;
+    user-select: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .section-header.open {
+    border-bottom-color: var(--border);
+  }
+
+  .section-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    flex: 1;
+  }
+
+  .section-title h2 {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .section-title .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .chevron {
+    color: var(--muted);
+    font-size: 18px;
+    transition: transform 0.3s;
+  }
+
+  .section-header.open .chevron { transform: rotate(180deg); }
+
+  .section-body {
+    display: none;
+    padding: 24px;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .section-body.open {
+    display: flex;
+  }
+
+  /* CARDS inside sections */
+  .card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+
+  .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .card p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #c8d0e0;
+  }
+
+  /* CODE blocks */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid #1e2540;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #e2e8f0;
+    position: relative;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  .code-block .kw  { color: #c792ea; }
+  .code-block .fn  { color: #82aaff; }
+  .code-block .str { color: #c3e88d; }
+  .code-block .op  { color: #89ddff; }
+  .code-block .cm  { color: #546e7a; font-style: italic; }
+  .code-block .num { color: #f78c6c; }
+
+  /* TIP / WARNING boxes */
+  .tip {
+    display: flex;
+    gap: 12px;
+    background: rgba(74,222,128,0.07);
+    border: 1px solid rgba(74,222,128,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #b6f5ca;
+  }
+
+  .warn {
+    display: flex;
+    gap: 12px;
+    background: rgba(251,146,60,0.08);
+    border: 1px solid rgba(251,146,60,0.25);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #fed7aa;
+  }
+
+  .info {
+    display: flex;
+    gap: 12px;
+    background: rgba(56,189,248,0.07);
+    border: 1px solid rgba(56,189,248,0.2);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #bae6fd;
+  }
+
+  .tip-icon, .warn-icon, .info-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  /* Comparison table */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .compare-col {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .compare-col .compare-title {
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-col p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Inline code */
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(255,255,255,0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--accent2);
+  }
+
+  /* Bullet list */
+  ul.nice {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  ul.nice li {
+    display: flex;
+    gap: 10px;
+    font-size: 14px;
+    color: #c8d0e0;
+    line-height: 1.55;
+  }
+
+  ul.nice li::before {
+    content: '▸';
+    color: var(--accent);
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Color dots for section icons */
+  .c1 { background: rgba(74,222,128,0.15); }
+  .c2 { background: rgba(56,189,248,0.15); }
+  .c3 { background: rgba(167,139,250,0.15); }
+  .c4 { background: rgba(244,114,182,0.15); }
+  .c5 { background: rgba(251,146,60,0.15); }
+  .c6 { background: rgba(34,211,238,0.15); }
+  .c7 { background: rgba(250,204,21,0.15); }
+  .c8 { background: rgba(239,68,68,0.15); }
+
+  /* Progress bar at top */
+  #progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    z-index: 100;
+    transition: width 0.1s;
+  }
+
+  /* Scroll to top */
+  #scrolltop {
+    position: fixed;
+    bottom: 28px; right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    opacity: 0;
+    transition: all 0.2s;
+    z-index: 50;
+  }
+
+  #scrolltop.visible { opacity: 1; }
+  #scrolltop:hover { border-color: var(--accent); color: var(--accent); }
+
+  strong { color: var(--text); }
+
+  @media (max-width: 600px) {
+    .compare { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<div class="hero">
+  <div class="hero-badge">📚 MariaDB / SQL</div>
+  <h1>Operacje na danych<br>w SQL</h1>
+  <p>Przejrzyste notatki z lekcji. Kliknij sekcję, żeby ją rozwinąć i zobaczyć przykłady.</p>
+</div>
+
+<div class="nav-tabs">
+  <button class="nav-tab" onclick="openAll()">Rozwiń wszystko</button>
+  <button class="nav-tab" onclick="closeAll()">Zwiń wszystko</button>
+</div>
+
+<div class="sections">
+
+  <!-- 1 -->
+  <div class="section" id="sec1">
+    <div class="section-header" onclick="toggle('sec1')">
+      <div class="section-icon c1">🗂️</div>
+      <div class="section-title">
+        <h2>1. Nawigacja i struktura bazy</h2>
+        <div class="subtitle">USE, DESCRIBE, SHOW TABLES</div>
+      </div>
+      <div class="chevron">⌄</div>
+    </div>
+    <div class="section-body">
+      <div class="info"><span class="info-icon">🧠</span><span><strong>Analogia:</strong> Baza danych = szafa z szufladami. <code>USE</code> = otwierasz konkretną szufladę. <code>SHOW TABLES</code> = patrzysz co jest w środku. <code>DESCRIBE</code> = czytasz etykietę na jednej teczce.</span></div>
+      <ul class="nice">
+        <li><strong>USE nazwa_bazy;</strong> – przełącza się na wybraną bazę danych</li>
+        <li><strong>DESCRIBE nazwa_tabeli;</strong> – pokazuje kolumny, typy danych i czy mogą być NULL</li>
+        <li><strong>SHOW TABLES;</strong> – lista wszystkich tabel w aktualnej bazie</li>
+      </ul>
+      <div class="code-block"><span class="cm">-- Krok 1: wybierz bazę</span>
+<span class="kw">USE</span> szkola;
+
+<span class="cm">-- Krok 2: sprawdź co jest w środku</span>
+<span class="kw">SHOW</span> TABLES;
+
+<span class="cm">-- Krok 3: sprawdź strukturę konkretnej tabeli</span>
+<span class="kw">DESCRIBE</span> pracownicy;
+
+<span class="cm">-- Możesz też napisać DESC zamiast DESCRIBE (skrót)</span>
+<span class="kw">DESC</span> pracownicy;</div>
+      <div class="tip"><span class="tip-icon">💡</span><span>Zacznij każdą sesję od <code>USE nazwa_bazy;</code> – inaczej SQL nie wie, na której bazie pracujesz i dostaniesz błąd „No database selected".</span></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="section" id="sec2">
+    <div class="section-header" onclick="toggle('sec2')">
+      <div class="section-icon c2">🔍</div>
+      <div class="section-title">
+        <h2>2. Pobieranie danych (SELECT)</h2>
+        <div class="subtitle">Aliasy, obliczenia, DISTINCT</div>
+      </div>
+      <div class="chevron">⌄</div>
+    </div>
+    <div class="section-body">
+      <div class="info"><span class="info-icon">🧠</span><span><strong>Analogia:</strong> SELECT to jak zamawianie w restauracji – mówisz kelnerowi dokładnie co chcesz dostać na talerzu. Możesz też poprosić o "zupę z serem na wierzchu" (obliczenie) albo żeby przyniósł tylko unikalne dania (DISTINCT).</span></div>
+      <ul class="nice">
+        <li><strong>SELECT *</strong> – pobierz WSZYSTKIE kolumny (gwiazdka = wszystko)</li>
+        <li><strong>SELECT imie, pensja</strong> – pobierz tylko wybrane kolumny</li>
+        <li><strong>AS</strong> – nadaje kolumnie własną nazwę w wynikach (alias)</li>
+        <li><strong>Obliczenia w locie</strong> – można pisać działania matematyczne bezpośrednio w SELECT</li>
+        <li><strong>DISTINCT</strong> – usuwa duplikaty, pokazuje tylko unikalne wartości</li>
+      </ul>
+      <div class="code-block"><span class="cm">-- Pobierz wszystko z tabeli</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> pracownicy;
+
+<span class="cm">-- Pobierz tylko imię i pensję</span>
+<span class="kw">SELECT</span> imie, pensja <span class="kw">FROM</span> pracownicy;
+
+<span class="cm">-- Alias: zmień nazwę kolumny w wynikach</span>
+<span class="kw">SELECT</span> imie <span class="kw">AS</span> <span class="str">'Imię pracownika'</span>, pensja <span class="kw">AS</span> <span class="str">'Zarobki'</span>
+<span class="kw">FROM</span> pracownicy;
+
+<span class="cm">-- Obliczenie: roczna pensja = miesięczna × 12</span>
+<span class="kw">SELECT</span> imie, <span class="num">12</span> <span class="op">*</span> placa_pod <span class="kw">AS</span> <span class="str">'placa_roczna'</span>
+<span class="kw">FROM</span> pracownicy;
+
+<span class="cm">-- DISTINCT: pokaż każde stanowisko tylko raz</span>
+<span class="cm">-- (bez DISTINCT "Programista" pojawiłby się 50 razy)</span>
+<span class="kw">SELECT DISTINCT</span> stanowisko <span class="kw">FROM</span> pracownicy;
+
+<span class="cm">-- Rozpiętość zarobków: max minus min</span>
+<span class="kw">SELECT</span> <span class="fn">MAX</span>(pensja) <span class="op">-</span> <span class="fn">MIN</span>(pensja) <span class="kw">AS</span> <span class="str">'rozpiętość'</span>
+<span class="kw">FROM</span> pracownicy;</div>
+      <div class="tip"><span class="tip-icon">💡</span><span>Alias z spacją w nazwie musisz otoczyć apostrofami: <code>AS 'placa roczna'</code>. Bez spacji możesz pisać bez apostrofów: <code>AS placa_roczna</code>.</span></div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="section" id="sec3">
+    <div class="section-header" onclick="toggle('sec3')">
+      <div class="section-icon c3">🎯</div>
+      <div class="section-title">
+        <h2>3. Filtrowanie (WHERE)</h2>
+        <div class="subtitle">Operatory, IN, LIKE, NULL</div>
+      </div>
+      <div class="chevron">⌄</div>
+    </div>
+    <div class="section-body">
+      <div class="info"><span class="info-icon">🧠</span><span><strong>Analogia:</strong> WHERE to filtr w wyszukiwarce. Masz 1000 pracowników, ale chcesz widzieć tylko tych z Krakowa, zarabiających ponad 4000 zł. WHERE pozwala postawić te warunki.</span></div>
+      <ul class="nice">
+        <li><strong>Operatory:</strong> <code>&gt;</code> <code>&lt;</code> <code>=</code> <code>!=</code> – porównywanie wartości</li>
+        <li><strong>AND / OR</strong> – łączenie kilku warunków</li>
+        <li><strong>IN (…)</strong> – wartość należy do podanego zbioru</li>
+        <li><strong>LIKE '%a'</strong> – kończy się na 'a' &nbsp;|&nbsp; <strong>LIKE 'Jan%'</strong> – zaczyna się od 'Jan'</li>
+        <li><strong>IS NULL</strong> / <strong>IS NOT NULL</strong> – brak lub obecność danych</li>
+      </ul>
+      <div class="code-block"><span class="cm">-- Pracownicy z pensją powyżej 4000</span>
+<span class="kw">SELECT</span> imie, pensja <span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> pensja <span class="op">&gt;</span> <span class="num">4000</span>;
+
+<span class="cm">-- Dokładnie ten jeden dział</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> dzial <span class="op">=</span> <span class="str">'IT'</span>;
+
+<span class="cm">-- Wszyscy OPRÓCZ działu IT</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> dzial <span class="op">!=</span> <span class="str">'IT'</span>;
+
+<span class="cm">-- Dwa warunki naraz (AND)</span>
+<span class="kw">SELECT</span> imie, pensja, dzial <span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> pensja <span class="op">&gt;</span> <span class="num">3000</span> <span class="kw">AND</span> dzial <span class="op">=</span> <span class="str">'IT'</span>;
+
+<span class="cm">-- Jeden z kilku działów (IN)</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> dzial <span class="kw">IN</span> (<span class="str">'Reklama'</span>, <span class="str">'Sprzedaz'</span>, <span class="str">'IT'</span>);
+
+<span class="cm">-- Imiona żeńskie (kończące się na 'a')</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> imie <span class="kw">LIKE</span> <span class="str">'%a'</span>;
+
+<span class="cm">-- Imię zaczyna się od 'Ma' (np. Marek, Marta, Maciej)</span>
+<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> imie <span class="kw">LIKE</span> <span class="str">'Ma%'</span>;
+
+<span class="cm">-- Pracownicy BEZ przypisanego telefonu</span>
+<span class="kw">SELECT</span> imie <span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> telefon <span class="kw">IS NULL</span>;
+
+<span class="cm">-- Pracownicy MAJĄCY telefon</span>
+<span class="kw">SELECT</span> imie <span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> telefon <span class="kw">IS NOT NULL</span>;</div>
+      <div class="info"><span class="info-icon">ℹ️</span><span>Znak <strong>%</strong> w LIKE oznacza „cokolwiek". <code>LIKE '%an%'</code> znajdzie np. „Anna", „Joanna", „Marianna" – cokolwiek z „an" w środku.</span></div>
+      <div class="warn"><span class="warn-icon">⚠️</span><span>Do porównania z NULL <strong>nie używaj</strong> <code>= NULL</code> – to nie działa! Zawsze pisz <code>IS NULL</code> lub <code>IS NOT NULL</code>.</span></div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="section" id="sec4">
+    <div class="section-header" onclick="toggle('sec4')">
+      <div class="section-icon c4">📊</div>
+      <div class="section-title">
+        <h2>4. Agregacja i grupowanie</h2>
+        <div class="subtitle">COUNT, AVG, SUM, GROUP BY, HAVING</div>
+      </div>
+      <div class="chevron">⌄</div>
+    </div>
+    <div class="section-body">
+      <div class="info"><span class="info-icon">🧠</span><span><strong>Analogia dla GROUP BY:</strong> Masz listę zakupów ze sklepu. GROUP BY to jak posortowanie paragonów według sklepu – wszystkie Biedronki razem, wszystkie Lidly razem – żebyś mógł policzyć ile wydałeś w każdym.</span></div>
+
+      <ul class="nice">
+        <li><strong>COUNT(*)</strong> – liczy ile jest wierszy (rekordów)</li>
+        <li><strong>AVG(kolumna)</strong> – oblicza średnią wartość</li>
+        <li><strong>SUM(kolumna)</strong> – sumuje wszystkie wartości</li>
+        <li><strong>MIN() / MAX()</strong> – najniższa / najwyższa wartość</li>
+        <li><strong>GROUP BY</strong> – grupuje wiersze o tej samej wartości, żeby policzyć każdą grupę osobno</li>
+      </ul>
+
+      <div class="code-block"><span class="cm">-- Ile jest wszystkich pracowników?</span>
+<span class="kw">SELECT</span> <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="str">'wszyscy'</span> <span class="kw">FROM</span> pracownicy;
+
+<span class="cm">-- Jaka jest średnia pensja?</span>
+<span class="kw">SELECT</span> <span class="fn">AVG</span>(pensja) <span class="kw">AS</span> <span class="str">'srednia_pensja'</span> <span class="kw">FROM</span> pracownicy;
+
+<span class="cm">-- Ile firma wydaje miesięcznie na pensje?</span>
+<span class="kw">SELECT</span> <span class="fn">SUM</span>(pensja) <span class="kw">AS</span> <span class="str">'fundusz_plac'</span> <span class="kw">FROM</span> pracownicy;
+
+<span class="cm">-- Najwyższa i najniższa pensja</span>
+<span class="kw">SELECT</span> <span class="fn">MIN</span>(pensja) <span class="kw">AS</span> <span class="str">'minimum'</span>, <span class="fn">MAX</span>(pensja) <span class="kw">AS</span> <span class="str">'maximum'</span>
+<span class="kw">FROM</span> pracownicy;
+
+<span class="cm">-- Liczba pracowników w KAŻDYM dziale osobno</span>
+<span class="kw">SELECT</span> dzial, <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="str">'liczba'</span>
+<span class="kw">FROM</span> pracownicy
+<span class="kw">GROUP BY</span> dzial;
+
+<span class="cm">-- Średnia pensja w każdym dziale</span>
+<span class="kw">SELECT</span> dzial, <span class="fn">AVG</span>(pensja) <span class="kw">AS</span> <span class="str">'srednia'</span>
+<span class="kw">FROM</span> pracownicy
+<span class="kw">GROUP BY</span> dzial;</div>
+
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:18px;">
+        <div style="font-size:13px;font-weight:800;color:var(--accent3);margin-bottom:14px;font-family:'JetBrains Mono',monospace;letter-spacing:0.05em;">🎓 HAVING – wyjaśnienie dla 3-latka</div>
+        <p style="font-size:14px;color:#c8d0e0;line-height:1.75;margin-bottom:14px;">
+          Wyobraź sobie że masz klasy w szkole: klasa A, klasa B, klasa C.<br>
+          Najpierw <strong>liczysz uczniów w każdej klasie</strong> (to robi GROUP BY).<br>
+          Potem chcesz zobaczyć <strong>tylko klasy z więcej niż 20 uczniami</strong>.<br>
+          To właśnie robi <strong>HAVING</strong> – filtruje po tym, jak już policzyłeś grupy.
+        </p>
+        <p style="font-size:13px;color:var(--muted);line-height:1.6;">
+          <strong style="color:#f472b6;">WHERE</strong> = filtruje PRZED liczeniem (wybiera pojedyncze wiersze)<br>
+          <strong style="color:#4ade80;">HAVING</strong> = filtruje PO liczeniu (wybiera całe grupy)
+        </p>
+      </div>
+
+      <div class="code-block"><span class="cm">-- HAVING: pokaż tylko działy z więcej niż 5 pracownikami</span>
+<span class="kw">SELECT</span> dzial, <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="str">'liczba'</span>
+<span class="kw">FROM</span> pracownicy
+<span class="kw">GROUP BY</span> dzial
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="op">&gt;</span> <span class="num">5</span>;
+
+<span class="cm">-- HAVING: działy gdzie średnia pensja przekracza 5000</span>
+<span class="kw">SELECT</span> dzial, <span class="fn">AVG</span>(pensja) <span class="kw">AS</span> <span class="str">'srednia'</span>
+<span class="kw">FROM</span> pracownicy
+<span class="kw">GROUP BY</span> dzial
+<span class="kw">HAVING</span> <span class="fn">AVG</span>(pensja) <span class="op">&gt;</span> <span class="num">5000</span>;
+
+<span class="cm">-- HAVING: działy z dokładnie 3 pracownikami</span>
+<span class="kw">SELECT</span> dzial, <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="str">'liczba'</span>
+<span class="kw">FROM</span> pracownicy
+<span class="kw">GROUP BY</span> dzial
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="op">=</span> <span class="num">3</span>;
+
+<span class="cm">-- WHERE + HAVING razem:</span>
+<span class="cm">-- "Wśród pracowników z pensją > 3000,</span>
+<span class="cm">--  pokaż działy mające co najmniej 4 takich pracowników"</span>
+<span class="kw">SELECT</span> dzial, <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="kw">AS</span> <span class="str">'bogatych'</span>
+<span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> pensja <span class="op">&gt;</span> <span class="num">3000</span>
+<span class="kw">GROUP BY</span> dzial
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(<span class="op">*</span>) <span class="op">&gt;=</span> <span class="num">4</span>;</div>
+
+      <div class="compare">
+        <div class="compare-col">
+          <div class="compare-title" style="color:#4ade80;">✅ WHERE – przykłady</div>
+          <p style="font-size:13px;line-height:1.7;">
+            <code>WHERE pensja &gt; 3000</code><br>
+            → filtruj wiersze przed grupowaniem<br><br>
+            <code>WHERE dzial = 'IT'</code><br>
+            → pokaż tylko pracowników z IT<br><br>
+            <strong style="color:#f87171;">NIE MOŻNA</strong> tu użyć COUNT(), AVG() itp.
+          </p>
+        </div>
+        <div class="compare-col">
+          <div class="compare-title" style="color:#f472b6;">✅ HAVING – przykłady</div>
+          <p style="font-size:13px;line-height:1.7;">
+            <code>HAVING COUNT(*) &gt; 5</code><br>
+            → działy z więcej niż 5 osobami<br><br>
+            <code>HAVING AVG(pensja) &gt; 4000</code><br>
+            → działy ze śr. pensją &gt; 4000<br><br>
+            <strong style="color:#4ade80;">ZAWSZE</strong> po GROUP BY, z funkcją agregującą
+          </p>
+        </div>
+      </div>
+
+      <div class="warn"><span class="warn-icon">⚠️</span><span><strong>Złoty zakaz:</strong> <code>WHERE COUNT(*) &gt; 5</code> – to jest BŁĄD! Funkcji agregujących używamy tylko w HAVING, nigdy w WHERE.</span></div>
+      <div class="tip"><span class="tip-icon">💡</span><span><strong>Kolejność klauzul:</strong> SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT. Musisz je pisać w tej kolejności!</span></div>
+    </div>
+  </div>
+
+  <!-- 5 -->
+  <div class="section" id="sec5">
+    <div class="section-header" onclick="toggle('sec5')">
+      <div class="section-icon c5">🔗</div>
+      <div class="section-title">
+        <h2>5. Łączenie tabel (JOIN)</h2>
+        <div class="subtitle">NATURAL JOIN, USING, LEFT JOIN</div>
+      </div>
+      <div class="chevron">⌄</div>
+    </div>
+    <div class="section-body">
+      <div class="info"><span class="info-icon">🧠</span><span><strong>Analogia:</strong> Masz dwa zeszyty – jeden z listą pracowników (z numerem zespołu), drugi z listą zespołów (z numerem i nazwą). JOIN to sklejenie tych dwóch zeszytów w jeden – żebyś widział imię pracownika RAZEM z nazwą jego zespołu.</span></div>
+      <ul class="nice">
+        <li><strong>NATURAL JOIN</strong> – łączy tabele automatycznie po kolumnach o tej samej nazwie</li>
+        <li><strong>JOIN … USING (kolumna)</strong> – łączy po konkretnej wspólnej kolumnie (bezpieczniejsze)</li>
+        <li><strong>LEFT JOIN</strong> – wszystkie rekordy z lewej tabeli + dopasowane z prawej (brak = NULL)</li>
+        <li><strong>tabela.kolumna</strong> – gdy ta sama nazwa kolumny istnieje w obu tabelach, unikasz niejednoznaczności</li>
+      </ul>
+      <div class="code-block"><span class="cm">-- Natural join: połącz pracowników z ich zespołami</span>
+<span class="kw">SELECT</span> imie, nazwa_zespolu
+<span class="kw">FROM</span> pracownicy <span class="kw">NATURAL JOIN</span> zespoly;
+
+<span class="cm">-- To samo ale precyzyjniej (JOIN USING)</span>
+<span class="kw">SELECT</span> imie, nazwa_zespolu
+<span class="kw">FROM</span> pracownicy
+<span class="kw">JOIN</span> zespoly <span class="kw">USING</span> (id_zesp);
+
+<span class="cm">-- Pokaż imię, stanowisko i nazwę zespołu</span>
+<span class="kw">SELECT</span> p.imie, p.stanowisko, z.nazwa_zespolu
+<span class="kw">FROM</span> pracownicy p
+<span class="kw">JOIN</span> zespoly z <span class="kw">USING</span> (id_zesp);
+
+<span class="cm">-- LEFT JOIN: ALL zespoły, nawet bez pracowników</span>
+<span class="cm">-- (zwykły JOIN pominąłby puste zespoły)</span>
+<span class="kw">SELECT</span> z.nazwa_zespolu, p.imie
+<span class="kw">FROM</span> zespoly z
+<span class="kw">LEFT JOIN</span> pracownicy p <span class="kw">USING</span> (id_zesp);
+
+<span class="cm">-- LEFT JOIN: TYLKO zespoły gdzie nikt nie pracuje</span>
+<span class="kw">SELECT</span> z.nazwa_zespolu
+<span class="kw">FROM</span> zespoly z
+<span class="kw">LEFT JOIN</span> pracownicy p <span class="kw">USING</span> (id_zesp)
+<span class="kw">WHERE</span> p.id_prac <span class="kw">IS NULL</span>;</div>
+      <div class="tip"><span class="tip-icon">💡</span><span>Skróty tabel: <code>FROM pracownicy p</code> – litera <strong>p</strong> to alias tabeli. Potem piszesz <code>p.imie</code> zamiast <code>pracownicy.imie</code>. Krócej i czytelniej!</span></div>
+      <div class="info"><span class="info-icon">ℹ️</span><span>LEFT JOIN zwraca NULL po prawej stronie gdy nie ma dopasowania – dzięki temu znajdziesz np. zespoły, gdzie nikt nie pracuje.</span></div>
+    </div>
+  </div>
+
+  <!-- 6 -->
+  <div class="section" id="sec6">
+    <div class="section-header" onclick="toggle('sec6')">
+      <div class="section-icon c6">🔢</div>
+      <div class="section-title">
+        <h2>6. Sortowanie i LIMIT</h2>
+        <div class="subtitle">ORDER BY, ASC, DESC, LIMIT</div>
+      </div>
+      <div class="chevron">⌄</div>
+    </div>
+    <div class="section-body">
+      <div class="info"><span class="info-icon">🧠</span><span><strong>Analogia:</strong> ORDER BY to jak układanie kart w ręce – od najmniejszej do największej (ASC) albo od największej do najmniejszej (DESC). LIMIT to jak wyciągnięcie tylko pierwszych 5 kart z talii.</span></div>
+      <ul class="nice">
+        <li><strong>ORDER BY kolumna ASC</strong> – sortuje rosnąco (domyślne, od A do Z, od 1 do 100)</li>
+        <li><strong>ORDER BY kolumna DESC</strong> – sortuje malejąco (od Z do A, od 100 do 1)</li>
+        <li><strong>LIMIT X</strong> – pokaż tylko X pierwszych wyników</li>
+        <li><strong>LIMIT X, Y</strong> – pomiń X rekordów, wyświetl Y kolejnych (paginacja – "strony")</li>
+      </ul>
+      <div class="code-block"><span class="cm">-- Posortuj alfabetycznie po imieniu (A → Z)</span>
+<span class="kw">SELECT</span> imie, pensja <span class="kw">FROM</span> pracownicy
+<span class="kw">ORDER BY</span> imie <span class="kw">ASC</span>;
+
+<span class="cm">-- Od najwyższej pensji do najniższej</span>
+<span class="kw">SELECT</span> imie, pensja <span class="kw">FROM</span> pracownicy
+<span class="kw">ORDER BY</span> pensja <span class="kw">DESC</span>;
+
+<span class="cm">-- TOP 3: tylko 3 najlepiej zarabiające osoby</span>
+<span class="kw">SELECT</span> imie, pensja <span class="kw">FROM</span> pracownicy
+<span class="kw">ORDER BY</span> pensja <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">3</span>;
+
+<span class="cm">-- Strona 1: pierwsze 10 wyników (rekordy 1-10)</span>
+<span class="kw">SELECT</span> imie <span class="kw">FROM</span> pracownicy <span class="kw">LIMIT</span> <span class="num">0</span>, <span class="num">10</span>;
+
+<span class="cm">-- Strona 2: pomiń 10, pokaż kolejne 10 (rekordy 11-20)</span>
+<span class="kw">SELECT</span> imie <span class="kw">FROM</span> pracownicy <span class="kw">LIMIT</span> <span class="num">10</span>, <span class="num">10</span>;
+
+<span class="cm">-- Strona 3: rekordy 21-30</span>
+<span class="kw">SELECT</span> imie <span class="kw">FROM</span> pracownicy <span class="kw">LIMIT</span> <span class="num">20</span>, <span class="num">10</span>;
+
+<span class="cm">-- Sortowanie po aliasie (tu: po rocznej pensji)</span>
+<span class="kw">SELECT</span> imie, <span class="num">12</span> <span class="op">*</span> pensja <span class="kw">AS</span> <span class="str">'roczna'</span>
+<span class="kw">FROM</span> pracownicy
+<span class="kw">ORDER BY</span> roczna <span class="kw">DESC</span>;</div>
+      <div class="tip"><span class="tip-icon">💡</span><span>Można sortować też po aliasach: <code>ORDER BY placa_roczna DESC</code> jeśli wcześniej stworzyłeś taki alias w SELECT.</span></div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="section" id="sec7">
+    <div class="section-header" onclick="toggle('sec7')">
+      <div class="section-icon c7">🪆</div>
+      <div class="section-title">
+        <h2>7. Podzapytania (Subqueries)</h2>
+        <div class="subtitle">SELECT wewnątrz SELECT</div>
+      </div>
+      <div class="chevron">⌄</div>
+    </div>
+    <div class="section-body">
+      <div class="info"><span class="info-icon">🧠</span><span><strong>Analogia:</strong> Podzapytanie to jak dwuetapowe szukanie. Najpierw pytasz przyjaciela „daj mi listę szefów" (wewnętrzne zapytanie), a potem szukasz tych osób w bazie danych (zewnętrzne zapytanie).</span></div>
+      <p style="font-size:14px;color:#c8d0e0;line-height:1.65;">Podzapytanie (subquery) to SELECT umieszczony w nawiasie wewnątrz innego zapytania. Wynik wewnętrznego zapytania służy jako warunek dla zewnętrznego. SQL najpierw wykonuje to co w nawiasie!</p>
+      <div class="code-block"><span class="cm">-- Krok 1: znajdź ID wszystkich szefów</span>
+<span class="kw">SELECT</span> id_szefa <span class="kw">FROM</span> pracownicy <span class="kw">WHERE</span> id_szefa <span class="kw">IS NOT NULL</span>;
+
+<span class="cm">-- Krok 2: znajdź pracowników których ID jest na tej liście</span>
+<span class="kw">SELECT</span> imie, stanowisko
+<span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> id_prac <span class="kw">IN</span> (
+  <span class="kw">SELECT</span> id_szefa
+  <span class="kw">FROM</span> pracownicy
+  <span class="kw">WHERE</span> id_szefa <span class="kw">IS NOT NULL</span>
+);
+
+<span class="cm">-- Pracownicy z pensją wyższą od średniej</span>
+<span class="kw">SELECT</span> imie, pensja
+<span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> pensja <span class="op">&gt;</span> (
+  <span class="kw">SELECT</span> <span class="fn">AVG</span>(pensja) <span class="kw">FROM</span> pracownicy
+);
+
+<span class="cm">-- Pracownicy z NAJWYŻSZĄ pensją</span>
+<span class="kw">SELECT</span> imie, pensja
+<span class="kw">FROM</span> pracownicy
+<span class="kw">WHERE</span> pensja <span class="op">=</span> (
+  <span class="kw">SELECT</span> <span class="fn">MAX</span>(pensja) <span class="kw">FROM</span> pracownicy
+);</div>
+      <div class="tip"><span class="tip-icon">💡</span><span>Podzapytanie wykonuje się <strong>pierwsze</strong> – jego wynik jest potem używany przez zewnętrzne WHERE lub IN. Możesz je testować osobno, uruchamiając tylko to co jest w nawiasie.</span></div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="section" id="sec8">
+    <div class="section-header" onclick="toggle('sec8')">
+      <div class="section-icon c8">🐛</div>
+      <div class="section-title">
+        <h2>8. Typowe błędy</h2>
+        <div class="subtitle">Unikaj tych pułapek!</div>
+      </div>
+      <div class="chevron">⌄</div>
+    </div>
+    <div class="section-body">
+      <div class="warn"><span class="warn-icon">⚠️</span><span><strong>Wklejanie z prompta.</strong> Nie wklejaj tekstu z <code>MariaDB [(none)]&gt;</code> – powoduje błędy składni. Wklejaj tylko czyste komendy SQL.</span></div>
+      <div class="warn"><span class="warn-icon">⚠️</span><span><strong>Polskie litery w nazwach.</strong> Unikaj <code>id_zespołu</code> – pisz <code>id_zespolu</code>. Konsola może źle interpretować polskie znaki.</span></div>
+      <div class="warn"><span class="warn-icon">⚠️</span><span><strong>Spacje w nazwach.</strong> <code>zespolyusing</code> zamiast <code>zespoly USING</code> – zawsze pilnuj spacji między słowami kluczowymi.</span></div>
+      <div class="warn"><span class="warn-icon">⚠️</span><span><strong>COUNT w WHERE.</strong> Nie można pisać <code>WHERE COUNT(*) &gt; 10</code> – do filtrowania grup służy HAVING!</span></div>
+    </div>
+  </div>
+
+</div>
+
+<button id="scrolltop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+  function toggle(id) {
+    const sec = document.getElementById(id);
+    const header = sec.querySelector('.section-header');
+    const body = sec.querySelector('.section-body');
+    header.classList.toggle('open');
+    body.classList.toggle('open');
+  }
+
+  function openAll() {
+    document.querySelectorAll('.section-header').forEach(h => h.classList.add('open'));
+    document.querySelectorAll('.section-body').forEach(b => b.classList.add('open'));
+  }
+
+  function closeAll() {
+    document.querySelectorAll('.section-header').forEach(h => h.classList.remove('open'));
+    document.querySelectorAll('.section-body').forEach(b => b.classList.remove('open'));
+  }
+
+  // Progress bar
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const max = document.body.scrollHeight - window.innerHeight;
+    document.getElementById('progress-bar').style.width = (scrolled / max * 100) + '%';
+    const btn = document.getElementById('scrolltop');
+    btn.classList.toggle('visible', scrolled > 300);
+  });
+
+  // Open first section by default
+  toggle('sec1');
+</script>
+</body>
+</html>
